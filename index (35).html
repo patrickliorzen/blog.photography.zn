@@ -1,1 +1,40 @@
 
+<script>
+(function() {
+  var path = location.pathname || '/';
+  var debounceKey = 'pl_photo_v1_deb_' + path;
+  var nowMs = Date.now();
+  var lastHit = Number(sessionStorage.getItem(debounceKey) || 0);
+  if (nowMs - lastHit < 10000) return;
+  sessionStorage.setItem(debounceKey, String(nowMs));
+
+  var P = 'pl_photo_v1_';
+  var NS = 'patricklior-blog-photo';
+  var ua = navigator.userAgent || '';
+  var isTablet = /iPad|Tablet|PlayBook|Silk/i.test(ua) || (/Android/i.test(ua) && !/Mobile/i.test(ua)) || (navigator.maxTouchPoints > 1 && window.innerWidth >= 768 && window.innerWidth <= 1180);
+  var isMobile = !isTablet && (/Mobi|Android|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua) || window.innerWidth < 768);
+  var devKey = isTablet ? 'dev_tablet' : (isMobile ? 'dev_mobile' : 'dev_desktop');
+
+  var brKey = 'br_other';
+  if (/Firefox\//i.test(ua)) brKey = 'br_firefox';
+  else if (/Chrome\//i.test(ua) && !/Edg\//i.test(ua)) brKey = 'br_chrome';
+  else if (/Safari\//i.test(ua) && !/Chrome\//i.test(ua)) brKey = 'br_safari';
+
+  var cleanPath = path.toLowerCase().replace(/\/+$/, '') || '/';
+  var pgKey = 'pg_other';
+  if (cleanPath === '/' || cleanPath === '/index.html' || cleanPath === '/blog.photography.zn' || cleanPath === '/blog.photography.zn/index.html') pgKey = 'pg_home';
+  else if (cleanPath.indexOf('project') !== -1 || cleanPath.indexOf('proyek') !== -1 || cleanPath.indexOf('galeri') !== -1) pgKey = 'pg_projects';
+  else if (cleanPath.indexOf('about') !== -1 || cleanPath.indexOf('tentang') !== -1) pgKey = 'pg_about';
+  else if (cleanPath.indexOf('contact') !== -1 || cleanPath.indexOf('kontak') !== -1) pgKey = 'pg_contact';
+
+  var wib = new Date(nowMs + (new Date().getTimezoneOffset() * 60000) + (7 * 3600000));
+  var dayKey = 'day_' + wib.getUTCFullYear() + '_' + String(wib.getUTCMonth() + 1).padStart(2, '0') + '_' + String(wib.getUTCDate()).padStart(2, '0');
+
+  var keys = [P + 'total', P + dayKey, P + devKey, P + brKey, P + pgKey];
+  for (var i = 0; i < keys.length; i++) {
+    var k = encodeURIComponent(keys[i]);
+    fetch('https://countapi.mileshilliard.com/api/v1/hit/' + k, { keepalive: true }).catch(function(){});
+    fetch('https://abacus.jasoncameron.dev/hit/' + NS + '/' + k, { keepalive: true }).catch(function(){});
+  }
+})();
+</script>
